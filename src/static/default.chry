@@ -11,6 +11,8 @@
 @map input scroll-down  @scroll --size 0.2 down  @next
 @map input scroll-up    @scroll --size 0.2 up    @previous
 
+@map input g            @show
+
 # move --ignore-views
 @map input J            @record --minimum 10 @next --ignore-views
 @map input K            @record --minimum 10 @previous --ignore-views
@@ -24,8 +26,6 @@
 # move (edge)
 @map input asciicircum  @record @first # ^
 @map input dollar       @record @last
-@map input g            @record @first
-@map input G            @record @last
 
 # move (ignore views)
 @map input H            @previous --ignore-views

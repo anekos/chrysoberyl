@@ -24,7 +24,8 @@
 @map input C-p          @previous --archive
 
 # move (edge)
-@map input asciicircum  @record @first # ^
+#   ascii circum = ^, dollar = $
+@map input asciicircum  @record @first
 @map input dollar       @record @last
 
 # move (ignore views)

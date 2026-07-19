@@ -1259,14 +1259,14 @@ pub fn on_shell_filter(app: &mut App, command_line: &[Expandable], search_path: 
     Ok(())
 }
 
-pub fn on_show(app: &mut App, updated: &mut Updated, count: Option<usize>, ignore_views: bool, move_by: MoveBy) -> AppResultU {
+pub fn on_show(app: &mut App, updated: &mut Updated, count: Option<usize>, move_by: MoveBy) -> AppResultU {
     match move_by {
         MoveBy::Page => {
             let paging = app.paging_with_count(false, false, count);
             updated.pointer = app.paginator.show(&paging);
         },
         MoveBy::Archive => {
-            on_first(app, updated, count, ignore_views, move_by)?;
+            on_first(app, updated, count, false, move_by)?;
         }
     }
     Ok(())

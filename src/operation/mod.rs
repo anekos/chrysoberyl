@@ -126,7 +126,7 @@ pub enum Operation {
     SetEnv(String, Option<Expandable>),
     Shell(bool, ReadAs, bool, Vec<Expandable>, Vec<Session>, bool), /* async, operation, search_path, command_line, session, freeze */
     ShellFilter(Vec<Expandable>, bool), /* path, search_path */
-    Show(Option<usize>, bool, MoveBy, bool), /* count, ignore-views, archive/page, wrap */
+    Show(Option<usize>, MoveBy, bool), /* count, archive/page, wrap */
     ShowCommandLine(String),
     Shuffle(bool), /* Fix current */
     Sort(bool, SortKey, bool), /* fix_current, key, reverse */
@@ -361,7 +361,7 @@ fn _parse_from_vec(whole: &[String]) -> Result<Operation, ParsingError> {
             "@set-by-count" | "@set-count"  => parse_option_1(whole, OptionUpdater::SetByCount),
             "@shell"                        => parse_shell(whole),
             "@shell-filter"                 => parse_shell_filter(whole),
-            "@show"                         => parse_move(whole, Show),
+            "@show"                         => parse_show(whole, Show),
             "@shuffle"                      => parse_modify_entry_order(whole, Operation::Shuffle),
             "@sort"                         => parse_sort(whole),
             "@timer"                        => parse_timer(whole),
@@ -536,7 +536,7 @@ impl fmt::Debug for Operation {
             SetEnv(_, _) => "SetEnv",
             Shell(_, _, _, _ , _, _) => "Shell",
             ShellFilter(_, _) => "ShellFilter",
-            Show(_, _, _, _) => "Show",
+            Show(_, _, _) => "Show",
             ShowCommandLine(_) => "ShowCommandLine",
             Shuffle(_) => "Shuffle",
             Sort(_, _, _) => "Sort",

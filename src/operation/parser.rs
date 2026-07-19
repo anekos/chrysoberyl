@@ -94,6 +94,23 @@ where T: FnOnce(Option<usize>, bool, MoveBy, bool) -> Operation {
     })
 }
 
+pub fn parse_show<T>(args: &[String], op: T) -> Result<Operation, ParsingError>
+where T: FnOnce(Option<usize>, MoveBy, bool) -> Operation {
+    let mut count = None;
+    let mut move_by = MoveBy::Page;
+    let mut wrap = false;
+
+    {
+        let mut ap = ArgumentParser::new();
+        ap.refer(&mut wrap).add_option(&["--wrap", "-w"], StoreTrue, "First/Last page to Last/First page");
+        ap.refer(&mut move_by).add_option(&["--archive", "-a"], StoreConst(MoveBy::Archive), "Set move unit to `archive`");
+        ap.refer(&mut count).add_argument("count", StoreOption, "Count");
+        parse_args(&mut ap, args)
+    } .map(|_| {
+        op(count, move_by, wrap)
+    })
+}
+
 pub fn parse_move5<T>(args: &[String], op: T) -> Result<Operation, ParsingError>
 where T: FnOnce(Option<usize>, bool, MoveBy, bool, bool) -> Operation {
     let mut ignore_views = false;

@@ -600,9 +600,10 @@ If `--operation` is given, chrysoberyl read the STDOUT of the command as operati
 Execute `COMMAND` and pass the STDOUT of chrysoberyl to the `COMMAND` STDIN.
 
 
-## @show [--wrap|-w] [--archive|-a] [--ignore-views|-i] [<COUNT>]
+## @show [--wrap|-w] [--archive|-a] [<COUNT>]
 
 Show the entry.
+This operation does not change fly-leaves.
 
 ## @shuffle
 

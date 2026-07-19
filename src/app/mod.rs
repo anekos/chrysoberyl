@@ -360,8 +360,8 @@ impl App {
                     on_shell(self, r#async, read_as, search_path, command_line, stdin_sources, freeze),
                 ShellFilter(ref command_line, search_path) =>
                     on_shell_filter(self, command_line, search_path),
-                Show(count, ignore_views, move_by, _) =>
-                    on_show(self, &mut updated, count, ignore_views, move_by),
+                Show(count, move_by, _) =>
+                    on_show(self, &mut updated, count, move_by),
                 ShowCommandLine(ref initial) =>
                     on_show_command_line(self, initial),
                 Shuffle(fix_current) =>

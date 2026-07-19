@@ -809,8 +809,9 @@ pub fn on_operate_file(app: &mut App, file_operation: &filer::FileOperation) -> 
     Ok(())
 }
 
-pub fn on_page(app: &mut App, updated: &mut Updated, page: usize) -> AppResultU {
+pub fn on_page(app: &mut App, updated: &mut Updated, page: Option<usize>) -> AppResultU {
     if_let_some!((_, index) = app.current(), Ok(()));
+    let page = app.counter.overwrite(page).take();
     if_let_some!(found = app.entries.find_page_in_archive(index, page), Ok(()));
     updated.pointer = app.paginator.update_index(Index(found));
     Ok(())

@@ -798,11 +798,11 @@ pub fn parse_option_1(args: &[String], updater: OptionUpdater) -> Result<Operati
 }
 
 pub fn parse_page(args: &[String]) -> Result<Operation, ParsingError> {
-    let mut page = 1;
+    let mut page = None;
 
     {
         let mut ap = ArgumentParser::new();
-        ap.refer(&mut page).add_argument("page", Store, "Page number");
+        ap.refer(&mut page).add_argument("page", StoreOption, "Page number");
         parse_args(&mut ap, args)
     } .map(|_| {
         Operation::Page(page)

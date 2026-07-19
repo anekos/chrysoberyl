@@ -92,7 +92,7 @@ pub enum Operation {
     Next(Option<usize>, bool, MoveBy, bool, bool), /* count, ignore_views, move_by, wrap, forget */
     Nop,
     OperateFile(filer::FileOperation),
-    Page(usize),
+    Page(Option<usize>),
     PdfIndex(bool, bool, bool, Vec<Expandable>, poppler::index::Format, Option<String>), /* async, read_operations, search_path, ... */
     Pointer(bool),
     PopCount,

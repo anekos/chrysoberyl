@@ -1,4 +1,6 @@
 
+extern crate glib_sys;
+
 use std::collections::VecDeque;
 use std::convert::Into;
 use std::default::Default;
@@ -123,7 +125,7 @@ pub enum Screen {
 
 
 impl Gui {
-    pub fn new(window_role: &str) -> Gui {
+    pub fn new(window_role: &str, window_class: &str) -> Gui {
         use gtk::Orientation;
 
         // gtk::init().unwrap();
@@ -137,6 +139,16 @@ impl Gui {
             gtk::set_initialized();
         }
 
+        // On Wayland, `set_wmclass` below has no effect (there is no `WM_CLASS`
+        // concept). Instead, GTK derives the `xdg_toplevel` `app_id` from the
+        // program name, so set it explicitly to make `--class` work there too.
+        unsafe {
+            use std::ffi::CString;
+            if let Ok(prgname) = CString::new(window_class) {
+                glib_sys::g_set_prgname(prgname.as_ptr());
+            }
+        }
+
         let window = tap!(it = gtk::Window::new(gtk::WindowType::Toplevel), {
             WidgetExt::set_name(&it, "application");
             it.set_title(constant::DEFAULT_TITLE);
@@ -144,7 +156,7 @@ impl Gui {
             it.set_border_width(0);
             it.set_position(gtk::WindowPosition::Center);
             #[allow(deprecated)]
-            it.set_wmclass(constant::APPLICATION_NAME, constant::APPLICATION_NAME);
+            it.set_wmclass(window_class, window_class);
             it.add_events(EventMask::SCROLL_MASK.bits() as i32);
         });
 

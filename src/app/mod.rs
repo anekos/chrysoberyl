@@ -127,7 +127,7 @@ impl App {
             error_loop_detector: error_loop_detector::Detector::default(),
             fetcher: ImageFetcher::new(cache),
             found_on: None,
-            gui: Gui::new(&initial.window_role),
+            gui: Gui::new(&initial.window_role, &initial.window_class),
             history: History::default(),
             last_message: None,
             log: logger::memory::Memory::new(),

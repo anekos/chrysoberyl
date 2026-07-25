@@ -60,6 +60,7 @@ chrysoberyl (--help|-h)
 | `(--max-curl-threads\|-t) <N_THREADS>`  | Set maximum curl threads                            |
 | `(--input\|-i) <PATH>`                  | Create the file to input operation commands         |
 | `--encoding <ENCODING>`                 | Set filename encoding for archives (zip, rar, ...). |
+| `--class <WINDOW_CLASS>`                | Set window class (X11 `WM_CLASS` / Wayland `app_id`) |
 | `--role <WINDOW_ROLE>`                  | Set window role                                     |
 | `--use-gtk-theme`                       | Use GTK theme                                       |
 

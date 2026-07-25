@@ -24,6 +24,7 @@ pub struct Initial {
     pub shuffle: bool,
     pub silent: bool,
     pub stdin_as_binary: bool,
+    pub window_class: String,
     pub window_role: String,
 }
 
@@ -48,6 +49,7 @@ impl Default for Initial {
             shuffle: false,
             silent: false,
             stdin_as_binary: false,
+            window_class: APPLICATION_NAME.to_string(),
             window_role: APPLICATION_NAME.to_string(),
         }
     }
@@ -120,6 +122,11 @@ fn parse_option(arg: &str, args: &mut Args, init: &mut Initial) -> Result<bool, 
             return not_enough();
         },
         "--no-config" => init.load_config = false,
+        "--class" => if let Some(value) = args.next() {
+            init.window_class = value;
+        } else {
+            return not_enough();
+        },
         "--role" => if let Some(value) = args.next() {
             init.window_role = value;
         } else {

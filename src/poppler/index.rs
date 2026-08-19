@@ -7,7 +7,7 @@ use crate::poppler::util;
 
 
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct Index {
     pub entries: Vec<IndexEntry>,
 }
@@ -32,26 +32,37 @@ pub enum Format {
 
 impl Index {
     pub fn new(doc: *const sys::document_t, iter: *const sys::page_index_iter_t) -> Self {
-        let mut result = Index { entries: vec![] };
+        let mut result = Index::default();
 
         unsafe {
             loop {
                 let action = sys::poppler_index_iter_get_action(iter);
-                if action.is_null() {
-                    break;
-                }
+                /* An entry without an action is not the end of the index, so it must not break the loop. */
+                let entry = if action.is_null() {
+                    None
+                } else {
+                    tap!(util::extract_action(action, doc).map(IndexEntry::from_action), sys::poppler_action_free(action))
+                };
 
-                if let Some(mut entry) = util::extract_action(action, doc).map(IndexEntry::from_action) {
-                    let child = sys::poppler_index_iter_get_child(iter);
-                    entry.child = if child.is_null() {
-                        None
-                    } else {
-                        Some(Index::new(doc, child))
-                    };
-                    result.entries.push(entry);
-                }
+                let child_iter = sys::poppler_index_iter_get_child(iter);
+                let child = if child_iter.is_null() {
+                    None
+                } else {
+                    Some(tap!(Index::new(doc, child_iter), sys::poppler_index_iter_free(child_iter)))
+                };
 
-                sys::poppler_action_free(action);
+                match entry {
+                    Some(mut entry) => {
+                        entry.child = child;
+                        result.entries.push(entry);
+                    },
+                    /* The entry itself has no usable destination (a separator, a JavaScript action, ...).
+                     * Hoist its children so that the sub tree is not lost. */
+                    None =>
+                        if let Some(child) = child {
+                            result.entries.extend(child.entries);
+                        },
+                }
 
                 if sys::poppler_index_iter_next(iter) == 0 {
                     break;

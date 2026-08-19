@@ -87,9 +87,10 @@ impl PopplerDocument {
     pub fn index(&self) -> index::Index {
         unsafe {
             let iter = sys::poppler_index_iter_new(self.0);
-            let result = index::Index::new(self.0, iter);
-            sys::poppler_index_iter_free(iter);
-            result
+            if iter.is_null() {
+                return index::Index::default();
+            }
+            tap!(index::Index::new(self.0, iter), sys::poppler_index_iter_free(iter))
         }
     }
 }

@@ -74,6 +74,6 @@ extern "C" {
 
     pub fn poppler_action_free(action: *const action_t);
 
-    // pub fn poppler_document_find_dest(doc: *const document_t, link_name: *const c_char) -> *mut dest_t;
-    // pub fn poppler_dest_free (dest: *const dest_t);
+    pub fn poppler_document_find_dest(doc: *const document_t, link_name: *const c_char) -> *const dest_t;
+    pub fn poppler_dest_free(dest: *const dest_t);
 }

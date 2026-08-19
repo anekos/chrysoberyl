@@ -31,7 +31,7 @@ pub enum Format {
 
 
 impl Index {
-    pub fn new(iter: *const sys::page_index_iter_t) -> Self {
+    pub fn new(doc: *const sys::document_t, iter: *const sys::page_index_iter_t) -> Self {
         let mut result = Index { entries: vec![] };
 
         unsafe {
@@ -41,12 +41,12 @@ impl Index {
                     break;
                 }
 
-                if let Some(mut entry) = util::extract_action(action).map(IndexEntry::from_action) {
+                if let Some(mut entry) = util::extract_action(action, doc).map(IndexEntry::from_action) {
                     let child = sys::poppler_index_iter_get_child(iter);
                     entry.child = if child.is_null() {
                         None
                     } else {
-                        Some(Index::new(child))
+                        Some(Index::new(doc, child))
                     };
                     result.entries.push(entry);
                 }

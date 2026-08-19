@@ -17,7 +17,7 @@ use glib::translate::ToGlibPtr;
 use libc::{c_int, c_double};
 use self::gio_sys::{g_file_new_for_path, GFile};
 use self::glib_sys::g_list_free;
-use self::gobject_sys::{GObject, g_object_unref};
+use self::gobject_sys::{GObject, g_object_ref, g_object_unref};
 
 use crate::color::Color;
 use crate::gtk_utils::{new_pixbuf_from_surface, context_rotate};
@@ -42,7 +42,11 @@ lazy_static! {
 #[derive(Debug, Eq, PartialEq, Hash, PartialOrd, Ord)]
 pub struct PopplerDocument(*const sys::document_t);
 
-pub struct PopplerPage(*const sys::page_t);
+pub struct PopplerPage {
+    page: *const sys::page_t,
+    /** Owns a reference. Required to resolve named destinations of links. */
+    document: *const sys::document_t,
+}
 
 pub struct File(*const GFile);
 
@@ -72,13 +76,18 @@ impl PopplerDocument {
         let page = unsafe {
             timeit!("nth_page" => sys::poppler_document_get_page(self.0, index as c_int))
         };
-        PopplerPage(page)
+        unsafe {
+            #[allow(clippy::transmute_ptr_to_ptr)]
+            let ptr = transmute::<*const sys::document_t, *mut GObject>(self.0);
+            g_object_ref(ptr);
+        }
+        PopplerPage { page, document: self.0 }
     }
 
     pub fn index(&self) -> index::Index {
         unsafe {
             let iter = sys::poppler_index_iter_new(self.0);
-            let result = index::Index::new(iter);
+            let result = index::Index::new(self.0, iter);
             sys::poppler_index_iter_free(iter);
             result
         }
@@ -105,7 +114,7 @@ impl PopplerPage {
 
         unsafe {
             let context = context.to_glib_none().0;
-            sys::poppler_page_render(self.0, context);
+            sys::poppler_page_render(self.page, context);
         };
 
         if let Some(color) = link_color.and_then(Color::option) {
@@ -144,7 +153,7 @@ impl PopplerPage {
 
     pub fn get_size(&self) -> Size {
         let (mut width, mut height): (c_double, c_double) = (0.0, 0.0);
-        unsafe { sys::poppler_page_get_size(self.0, &mut width, &mut height) };
+        unsafe { sys::poppler_page_get_size(self.page, &mut width, &mut height) };
         Size::new(width as i32, height as i32)
     }
 
@@ -174,7 +183,7 @@ impl PopplerPage {
     pub fn find_text(&self, text: &str) -> Vec<Region> {
         unsafe {
             let cstr = CString::new(text.as_bytes()).unwrap();
-            let listed = sys::poppler_page_find_text(self.0, cstr.as_ptr());
+            let listed = sys::poppler_page_find_text(self.page, cstr.as_ptr());
 
             if listed.is_null() {
                 return vec![];
@@ -190,7 +199,7 @@ impl PopplerPage {
         let mut result = vec![];
 
         unsafe {
-            let listed = sys::poppler_page_get_link_mapping(self.0);
+            let listed = sys::poppler_page_get_link_mapping(self.page);
 
             if listed.is_null() {
                 return result;
@@ -200,7 +209,7 @@ impl PopplerPage {
 
             g_list_for!(
                 data: *const sys::link_mapping_t = listed =>
-                if let Some(action) = util::extract_action(&*data.action) {
+                if let Some(action) = util::extract_action(&*data.action, self.document) {
                     let page = action.page;
                     let region = util::new_region_on(&data.area, size);
                     result.push(Link { page, region });
@@ -218,7 +227,10 @@ impl Drop for PopplerPage {
     fn drop(&mut self) {
         unsafe {
             #[allow(clippy::transmute_ptr_to_ptr)]
-            let ptr = transmute::<*const sys::page_t, *mut GObject>(self.0);
+            let ptr = transmute::<*const sys::page_t, *mut GObject>(self.page);
+            g_object_unref(ptr);
+            #[allow(clippy::transmute_ptr_to_ptr)]
+            let ptr = transmute::<*const sys::document_t, *mut GObject>(self.document);
             g_object_unref(ptr);
         }
     }

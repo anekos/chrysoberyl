@@ -16,7 +16,7 @@ pub struct Action {
 }
 
 
-pub fn extract_action(action: *const sys::action_t) -> Option<Action> {
+pub fn extract_action(action: *const sys::action_t, doc: *const sys::document_t) -> Option<Action> {
     unsafe {
         if (*action).action_type != sys::ACTION_GOTO_DEST {
             return None;
@@ -25,14 +25,10 @@ pub fn extract_action(action: *const sys::action_t) -> Option<Action> {
         let dest = (*action).dest;
 
         if dest.is_null() {
-            println!("dest is null");
             return None;
         }
 
-        let page = (*dest).page;
-        if page <= 0 {
-            return None;
-        }
+        let page = extract_page(dest, doc)?;
 
         let title = (*action).title;
         let title = if title.is_null() {
@@ -43,7 +39,39 @@ pub fn extract_action(action: *const sys::action_t) -> Option<Action> {
             }).ok()
         };
 
-        Some(Action {title, page: page as usize})
+        Some(Action {title, page})
+    }
+}
+
+/**
+ * `dest.page` is filled only for explicit destinations.
+ * For a named destination (`POPPLER_DEST_NAMED`), the name must be resolved by the document.
+ */
+unsafe fn extract_page(dest: *const sys::dest_t, doc: *const sys::document_t) -> Option<usize> {
+    let page = (*dest).page;
+    if 0 < page {
+        return Some(page as usize);
+    }
+
+    let named_dest = (*dest).named_dest;
+    if named_dest.is_null() || doc.is_null() {
+        return None;
+    }
+
+    /* Poppler >= 0.73 stores `named_dest` as a "bytestring", which differs from the raw name
+     * only when the name contains NUL or 0xFF. Such names are not resolved here. */
+
+    let resolved = sys::poppler_document_find_dest(doc, named_dest);
+    if resolved.is_null() {
+        return None;
+    }
+    let page = (*resolved).page;
+    sys::poppler_dest_free(resolved);
+
+    if 0 < page {
+        Some(page as usize)
+    } else {
+        None
     }
 }
 

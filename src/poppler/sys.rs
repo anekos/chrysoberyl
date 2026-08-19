@@ -15,13 +15,13 @@ pub struct page_t(c_void);
 pub struct page_index_iter_t(c_void);
 #[repr(C)]
 pub struct action_t {
-    pub action_type: ActionType, // only for 2
+    pub action_type: c_int, /* PopplerActionType */
     pub title: *const c_char,
     pub dest: *const dest_t,
 }
 #[repr(C)]
 pub struct dest_t {
-    pub dest_type: c_char,
+    pub dest_type: c_int, /* PopplerDestType */
     pub page: c_int,
     pub left: c_double,
     pub bottom: c_double,
@@ -45,19 +45,12 @@ pub struct link_mapping_t {
     pub area: rectangle_t,
     pub action: *const action_t,
 }
-#[repr(C)]#[derive(Debug)]#[allow(dead_code)]
-pub enum ActionType {
-    Any,
-    GotoDest,
-    GotoRemote,
-    Launch,
-    Uri,
-    Named,
-    Movie,
-    Rendition,
-    OCGState,
-    Javascript,
-}
+/* PopplerActionType:
+ * UNKNOWN=0, NONE=1, GOTO_DEST=2, GOTO_REMOTE=3, LAUNCH=4, URI=5, NAMED=6,
+ * MOVIE=7, RENDITION=8, OCG_STATE=9, JAVASCRIPT=10, RESET_FORM=11
+ * Poppler may add new members, so this is compared as `c_int` instead of being
+ * declared as a Rust enum. */
+pub const ACTION_GOTO_DEST: c_int = 2;
 
 
 #[link(name = "poppler")]

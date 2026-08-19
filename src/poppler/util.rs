@@ -18,10 +18,7 @@ pub struct Action {
 
 pub fn extract_action(action: *const sys::action_t) -> Option<Action> {
     unsafe {
-        let action_type = &(*action).action_type;
-
-        if let sys::ActionType::GotoRemote = *action_type {
-        } else {
+        if (*action).action_type != sys::ACTION_GOTO_DEST {
             return None;
         }
 

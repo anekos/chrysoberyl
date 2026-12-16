@@ -2,7 +2,7 @@
 use std::io;
 use std::sync::mpsc::SendError;
 
-use failure::Fail;
+use thiserror::Error;
 
 
 
@@ -11,46 +11,46 @@ pub type AppResultU = Result<(), AppError>;
 
 
 
-#[derive(Fail, Debug)]
+#[derive(Error, Debug)]
 pub enum AppError {
-    #[fail(display = "{}: {}", 0, 1)]
+    #[error("{0}: {1}")]
     File(&'static str, String),
-    #[fail(display = "{}", 0)]
+    #[error("{0}")]
     Fixed(&'static str),
-    #[fail(display = "Invalid value: {}", 0)]
+    #[error("Invalid value: {0}")]
     InvalidValue(String),
-    #[fail(display = "Invalid value: {} ({})", 0, 1)]
+    #[error("Invalid value: {0} ({1})")]
     InvalidValueWithReason(String, String),
-    #[fail(display = "IO Error: {}", 0)]
+    #[error("IO Error: {0}")]
     Io(io::Error),
-    #[fail(display = "`{}` is not supported", 0)]
+    #[error("`{0}` is not supported")]
     NotSupported(&'static str),
-    #[fail(display = "{}", 0)]
+    #[error("{0}")]
     OperationParser(ParsingError),
-    #[fail(display = "Overflow")]
+    #[error("Overflow")]
     Overflow,
-    #[fail(display = "Not a number: {}", 0)]
+    #[error("Not a number: {0}")]
     ParseInt(std::num::ParseIntError),
-    #[fail(display = "Channel send error")]
+    #[error("Channel send error")]
     SendError,
-    #[fail(display = "{}", 0)]
+    #[error("{0}")]
     Standard(String),
-    #[fail(display = "Timer `{}` is not found", 0)]
+    #[error("Timer `{0}` is not found")]
     TimerNotFound(String),
-    #[fail(display = "`{}` is undefined operation", 0)]
+    #[error("`{0}` is undefined operation")]
     UndefinedOperation(String),
 }
 
 
-#[derive(Fail, Debug, PartialEq)]
+#[derive(Error, Debug, PartialEq)]
 pub enum ParsingError {
-    #[fail(display = "`{}` is not operation", 0)]
+    #[error("`{0}` is not operation")]
     NotOperation(String),
-    #[fail(display = "`{}` is invalid argument", 0)]
+    #[error("`{0}` is invalid argument")]
     InvalidArgument(String),
-    #[fail(display = "{}", 0)]
+    #[error("{0}")]
     Fixed(&'static str),
-    #[fail(display = "Too few arguments")]
+    #[error("Too few arguments")]
     TooFewArguments,
 }
 

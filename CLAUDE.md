@@ -19,7 +19,7 @@ cargo test && cargo clippy -- -D warnings # Full pre-commit check
 
 **Build dependencies:** GTK3, poppler-glib (detected via pkg-config), libarchive. The `build.rs` probes for `poppler-glib` and generates vergen build constants.
 
-**Rust toolchain:** Pinned to `1.78` via `rust-toolchain` file.
+**Rust toolchain:** Pinned to `1.100` via `rust-toolchain` file.
 
 ## Pre-commit Hook
 
@@ -33,7 +33,7 @@ Custom GTK event loop: parses CLI args into an `App`, then polls two channels (p
 ### Core Types
 - **`Operation`** (`src/operation/mod.rs`): Large enum representing every user command (@next, @push, @cherenkov, @shell, etc.). Parsed from strings in `src/operation/parser.rs`.
 - **`App`** (`src/app/`): Central application state. Owns entries, GUI, options, mappings, and handles operation dispatch.
-- **`AppError`/`AppResult`** (`src/errors.rs`): Error types using the `failure` crate with a custom `AppError` enum.
+- **`AppError`/`AppResult`** (`src/errors.rs`): Error types: a custom `AppError` enum derived with `thiserror`.
 
 ### Module Groups
 - **Entry management:** `src/entry/` (entries, filtering with expression parser, image metadata)
@@ -48,6 +48,6 @@ Several modules are `#[macro_use]` and must appear first in `src/main.rs`: `macr
 ## Coding Conventions
 
 - Rust 2018 edition, 4-space indent
-- Error handling via `failure` crate (`AppError` / `AppResult`)
+- Error handling via `AppError` / `AppResult` (`thiserror`)
 - Tests live in `mod tests` blocks within source files; test fixtures in `test-files/`
 - Operation commands are `@`-prefixed strings (e.g., `@next`, `@push`, `@shell`)

@@ -33,7 +33,6 @@ pub mod index;
 #[cfg(feature = "poppler_lock")]
 lazy_static! {
     static ref LOCK: Arc<Mutex<usize>> = {
-        #[cfg_attr(feature = "cargo-clippy", allow(mutex_atomic))]
         Arc::new(Mutex::new(0))
     };
 }

@@ -66,6 +66,7 @@ pub enum Operation {
     Fill(Shape, Option<Region>, Color, Option<Operator>, bool, usize), /* shape, region, color, fill_operator, mask, cell index */
     Filter(bool, Box<Option<entry::filter::expression::Expr>>), /* dynamic, filter expression */
     Fire(mapping::Mapped),
+    #[allow(dead_code)] // `wrap` is parsed but not used yet
     First(Option<usize>, bool, MoveBy, bool), /* count, ignore-views, archive/page, wrap */
     FlushBuffer,
     FlyLeaves(usize),
@@ -76,6 +77,7 @@ pub enum Operation {
     Input(Vec<mapping::Mapped>),
     Jump(String, bool), /* marker name, load */
     KillTimer(String),
+    #[allow(dead_code)] // `wrap` is parsed but not used yet
     Last(Option<usize>, bool, MoveBy, bool),
     LazyDraw(u64, bool), /* serial, to_end */
     LinkAction(Vec<String>),
@@ -126,6 +128,7 @@ pub enum Operation {
     SetEnv(String, Option<Expandable>),
     Shell(bool, ReadAs, bool, Vec<Expandable>, Vec<Session>, bool), /* async, operation, search_path, command_line, session, freeze */
     ShellFilter(Vec<Expandable>, bool), /* path, search_path */
+    #[allow(dead_code)] // `wrap` is parsed but not used yet
     Show(Option<usize>, MoveBy, bool), /* count, archive/page, wrap */
     ShowCommandLine(String),
     Shuffle(bool), /* Fix current */

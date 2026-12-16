@@ -36,7 +36,7 @@ impl OptionValue for bool {
 
     fn cycle(&mut self, _: bool, n: usize, _: &[String]) -> AppResultU {
         if n.is_odd() {
-            self.toggle()
+            OptionValue::toggle(self)
         } else {
             Ok(())
         }

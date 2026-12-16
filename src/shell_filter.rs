@@ -19,10 +19,10 @@ fn main(command_line: Vec<String>, tx: Sender<Operation>) {
     command.stdin(Stdio::piped());
     command.stdout(Stdio::piped());
 
-    let child = command.spawn().unwrap();
+    let mut child = command.spawn().unwrap();
 
-    let stdin = child.stdin.unwrap();
-    let stdout = child.stdout.unwrap();
+    let stdin = child.stdin.take().unwrap();
+    let stdout = child.stdout.take().unwrap();
 
     let stdout_handle = spawn(move || {
         let reader = BufReader::new(stdout);
@@ -52,4 +52,8 @@ fn main(command_line: Vec<String>, tx: Sender<Operation>) {
     stdin_handle.join().unwrap();
 
     logger::unregister(output_handle);
+
+    if let Err(err) = child.wait() {
+        puts_error!(err, "at" => "filter/wait");
+    }
 }

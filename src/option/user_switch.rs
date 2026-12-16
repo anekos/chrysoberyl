@@ -54,7 +54,7 @@ impl UserSwitchManager {
         self.table.get_mut(name)
     }
 
-    pub fn iter(&self) -> hash_map::Iter<String, UserSwitch> {
+    pub fn iter(&self) -> hash_map::Iter<'_, String, UserSwitch> {
         self.table.iter()
     }
 }
@@ -177,7 +177,7 @@ impl UserSwitch {
         self.value + 1
     }
 
-    pub fn iter(&self) -> slice::Iter<Vec<String>> {
+    pub fn iter(&self) -> slice::Iter<'_, Vec<String>> {
         self.values.iter()
     }
 

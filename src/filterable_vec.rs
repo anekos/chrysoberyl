@@ -52,7 +52,7 @@ impl<T: Hash + Eq + Sized + Ord, U> FilterableVec<T, U> {
         self.filtered_indices.get(entry).cloned()
     }
 
-    pub fn iter(&self) -> slice::Iter<Arc<T>> {
+    pub fn iter(&self) -> slice::Iter<'_, Arc<T>> {
         self.filtered.iter()
     }
 

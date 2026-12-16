@@ -12,7 +12,6 @@ use std::sync::Arc;
 use std::thread::spawn;
 use std::time::Duration;
 
-use gtk::prelude::*;
 use log::trace;
 use maplit::{convert_args, hashmap};
 use rand::distributions::{Distribution, Uniform};
@@ -1148,9 +1147,7 @@ pub fn on_search_text(app: &mut App, updated: &mut Updated, text: Option<String>
         app.found_on = None;
         app.search_text = Some(text);
     } else if let Some(new_value) = app.found_on.as_ref().and_then(|found_on| {
-        app.current().map(|(_, index)| index .. index + app.gui.len() - 1).and_then(|current| {
-            if current != *found_on { Some(current) } else { None }
-        })
+        app.current().map(|(_, index)| index .. index + app.gui.len() - 1).filter(|current| current != found_on)
     }) {
         app.found_on = Some(new_value);
     }
@@ -1356,7 +1353,7 @@ pub fn on_sorter(app: &mut App, updated: &mut Updated, fix_current: bool, sorter
         let (head, args) = sorter_command.split_first().ok_or("Empty command")?;
         let mut command = Command::new(head.expand());
         for arg in args {
-            command.arg(&arg.expand());
+            command.arg(arg.expand());
         }
         command
             .stdin(Stdio::piped())

@@ -142,7 +142,7 @@ impl<'a> State<'a> {
 }
 
 
-fn get_part(whole: &str, position: usize) -> State {
+fn get_part(whole: &str, position: usize) -> State<'_> {
     let position = min!(position, whole.len());
     let init_spaces = whole.chars().take_while(|it| *it == ' ').count();
 

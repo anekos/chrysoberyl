@@ -26,7 +26,7 @@ impl<T> SortingBuffer<T> {
             stable: Arc::new(AtomicBool::new(true)),
             shipped: Arc::new(Mutex::new(1)),
             buffer: Arc::new(Mutex::new(HashMap::new())),
-            unstable_buffer: Arc::new(Mutex::new(vec!())),
+            unstable_buffer: Arc::new(Mutex::new(vec![])),
         }
     }
 

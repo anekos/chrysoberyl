@@ -1,5 +1,5 @@
 
-/**
+/*!
  * Chain file and process to chrysoberyl.
  * At exiting, Chrysoberyl terminate the process or delete the file.
  */

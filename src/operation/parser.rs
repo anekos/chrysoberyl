@@ -234,22 +234,22 @@ where F: FnOnce(PathBuf, Option<String>, IfExist, Option<Size>) -> FileOperation
     })
 }
 
-pub fn parse_fire(args: &[String]) -> Result<Operation, ParsingError> {
-    impl MappedType {
-        pub fn input_from_text(self, text: &str) -> Result<Mapped, ParsingError> {
-            match self {
-                MappedType::Input =>
-                    Ok(Mapped::Input(CoordPx::default(), Key::from(text))),
-                MappedType::Event => {
-                    match text.parse() {
-                        Ok(event) => Ok(Mapped::Event(event)),
-                        Err(err) => Err(ParsingError::InvalidArgument(o!(err))),
-                    }
+impl MappedType {
+    pub fn input_from_text(self, text: &str) -> Result<Mapped, ParsingError> {
+        match self {
+            MappedType::Input =>
+                Ok(Mapped::Input(CoordPx::default(), Key::from(text))),
+            MappedType::Event => {
+                match text.parse() {
+                    Ok(event) => Ok(Mapped::Event(event)),
+                    Err(err) => Err(ParsingError::InvalidArgument(o!(err))),
                 }
             }
         }
     }
+}
 
+pub fn parse_fire(args: &[String]) -> Result<Operation, ParsingError> {
     let mut mapped_type = MappedType::Input;
     let mut mapped = "".to_owned();
 
@@ -419,22 +419,22 @@ pub fn parse_expand(args: &[String]) -> Result<Operation, ParsingError> {
     })
 }
 
-pub fn parse_fill(args: &[String]) -> Result<Operation, ParsingError> {
-    impl FromStr for Shape {
-        type Err = ParsingError;
+impl FromStr for Shape {
+    type Err = ParsingError;
 
-        fn from_str(src: &str) -> Result<Self, ParsingError> {
-            use crate::cherenkov::fill::Shape::*;
+    fn from_str(src: &str) -> Result<Self, ParsingError> {
+        use crate::cherenkov::fill::Shape::*;
 
-            match src {
-                "rectangle" | "rect" | "r" => Ok(Rectangle),
-                "circle" | "c" => Ok(Circle),
-                "ellipse" | "e" => Ok(Ellipse),
-                _ => Err(ParsingError::InvalidArgument(format!("Invalid shape: {}", src))),
-            }
+        match src {
+            "rectangle" | "rect" | "r" => Ok(Rectangle),
+            "circle" | "c" => Ok(Circle),
+            "ellipse" | "e" => Ok(Ellipse),
+            _ => Err(ParsingError::InvalidArgument(format!("Invalid shape: {}", src))),
         }
     }
+}
 
+pub fn parse_fill(args: &[String]) -> Result<Operation, ParsingError> {
     let mut cell_index = 1;
     let mut region = None;
     let mut color = Color::black();

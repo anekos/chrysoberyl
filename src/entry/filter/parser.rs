@@ -147,8 +147,8 @@ fn boolean() -> Parser<char, Expr> {
 }
 
 fn logic_op() -> Parser<char, ELogicOp> {
-    let and = seq("and").map(|_| (ELogicOp::And));
-    let or = seq("or").map(|_| (ELogicOp::Or));
+    let and = seq("and").map(|_| ELogicOp::And);
+    let or = seq("or").map(|_| ELogicOp::Or);
 
     and | or
 }

@@ -306,7 +306,7 @@ impl Gui {
         }
     }
 
-    pub fn cells(&self, reverse: bool) -> CellIterator {
+    pub fn cells(&self, reverse: bool) -> CellIterator<'_> {
         CellIterator { gui: self, index: 0, reverse }
     }
 

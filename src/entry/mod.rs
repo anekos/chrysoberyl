@@ -204,7 +204,7 @@ impl EntryContainer {
         result
     }
 
-    pub fn iter(&self) -> slice::Iter<Arc<Entry>> {
+    pub fn iter(&self) -> slice::Iter<'_, Arc<Entry>> {
         self.entries.iter()
     }
 
@@ -495,7 +495,7 @@ impl EntryContainer {
     }
 
     pub fn push_directory<T: AsRef<Path>>(&mut self, app_info: &AppInfo, dir: &T, meta: &Option<Meta>, force: bool) ->AppResultU {
-        through!([expanded = expand(dir.as_ref(), <u8>::max_value())] {
+        through!([expanded = expand(dir.as_ref(), u8::MAX)] {
             let mut expanded = expanded;
             expanded.sort_by(|a, b| natord::compare(path_to_str(a), path_to_str(b)));
             for file in expanded {

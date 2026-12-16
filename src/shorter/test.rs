@@ -54,3 +54,18 @@ fn test_shorten_url() {
     assert_short_url!(100, "http://example.com/foo/bar.png?query", "example/foo/bar.png");
     assert_short_url!(100, "http://example.com/foo/bar.png?query#fragment", "example/foo/bar.png");
 }
+
+#[test]
+fn test_shorten_host() {
+    assert_eq!(shorten_host("example.com"), Some(o!("example")));
+    assert_eq!(shorten_host("www.example.co.uk"), Some(o!("example")));
+    assert_eq!(shorten_host("foo.github.io"), Some(o!("github")));
+    assert_eq!(shorten_host("example.com."), Some(o!("example")));
+    assert_eq!(shorten_host("com"), None);
+}
+
+#[test]
+fn test_shorten_url_without_domain() {
+    assert_short_url!(100, "http://192.168.0.1/foo.png", "192.168.0.1/foo.png");
+    assert_short_url!(100, "http://localhost/foo.png", "localhost/foo.png");
+}

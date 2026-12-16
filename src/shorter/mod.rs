@@ -1,36 +1,19 @@
-
 use std::path::{PathBuf, Path};
 
 use dirs::home_dir;
-use lazy_static::lazy_static;
-use tldextract::{TldExtractor, TldOption};
-use url::Url;
+use url::{Host, Url};
 
 use crate::util::path::path_to_string;
-use crate::app_path;
 
 #[cfg(test)] mod test;
 
 
 
-lazy_static! {
-    pub static ref EXTRACTOR: TldExtractor = {
-        let mut cache_path = app_path::cache_dir("lib");
-        cache_path.push("tldextract.json");
-
-        let option = TldOption {
-            cache_path: Some(path_to_string(&cache_path)),
-            private_domains: false,
-            update_local: true,
-            naive_mode: false,
-        };
-
-        TldExtractor::new(option)
-    };
-}
-
 pub fn shorten_url(url: &Url, max: usize) -> String {
-    let host = shorten_host(url.as_str()).unwrap_or_else(|| o!(url.host_str().unwrap_or("")));
+    let host = match url.host() {
+        Some(Host::Domain(domain)) => shorten_host(domain),
+        _ => None,
+    }.unwrap_or_else(|| o!(url.host_str().unwrap_or("")));
     let path = Path::new(url.path());
 
     let path_max = max.saturating_sub(host.len());
@@ -43,8 +26,25 @@ pub fn shorten_url(url: &Url, max: usize) -> String {
     }
 }
 
+/// Returns the label just before the public suffix ("example" for "www.example.co.uk").
+/// Private suffixes (e.g. "github.io") are not counted as suffixes.
 pub fn shorten_host(host: &str) -> Option<String> {
-    EXTRACTOR.extract(host).ok().and_then(|it| it.domain)
+    let host = host.trim_end_matches('.');
+    let suffix = icann_suffix(host)?;
+    let rest = host.strip_suffix(suffix)?.strip_suffix('.')?;
+    rest.rsplit('.').next().filter(|it| !it.is_empty()).map(str::to_owned)
+}
+
+fn icann_suffix(host: &str) -> Option<&str> {
+    let mut name = host;
+    loop {
+        let suffix = psl::suffix(name.as_bytes())?;
+        let found = &name[name.len() - suffix.as_bytes().len()..];
+        if suffix.typ() != Some(psl::Type::Private) {
+            return Some(found);
+        }
+        name = found.split_once('.')?.1;
+    }
 }
 
 pub fn shorten_path<T: AsRef<Path>>(path: &T, max: usize) -> String {

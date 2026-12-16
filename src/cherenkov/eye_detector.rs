@@ -5,6 +5,7 @@ use std::thread::spawn;
 use bytes::Bytes;
 use rusoto_core::Region;
 use rusoto_rekognition::{DetectFacesRequest, DetectFacesResponse, Image, Rekognition, RekognitionClient};
+use tokio::runtime::Builder;
 
 use crate::operation::CherenkovParameter;
 use crate::operation::Operation;
@@ -14,16 +15,28 @@ use crate::size::Coord;
 
 
 pub fn detect_eyes(app_tx: Sender<Operation>, parameter: CherenkovParameter, image: Vec<u8>) {
-    let cli = RekognitionClient::new(Region::default());
-
-    let image = Image { bytes: Some(Bytes::from(image.as_slice())), s3_object: None };
+    let image = Image { bytes: Some(Bytes::from(image)), s3_object: None };
     let request = DetectFacesRequest {
         attributes: None,
         image,
     };
 
     spawn(move || {
-        match cli.detect_faces(request).sync() {
+        let runtime = match Builder::new_current_thread().enable_all().build() {
+            Ok(runtime) => runtime,
+            Err(err) => {
+                puts_error!(err, "at" => "cherenkov/detect_eyes");
+                app_tx.send(Operation::Message(Some(s!(err)), false)).unwrap();
+                return;
+            },
+        };
+
+        let result = runtime.block_on(async {
+            let cli = RekognitionClient::new(Region::default());
+            cli.detect_faces(request).await
+        });
+
+        match result {
             Ok(response) => {
                 let eyes = extract_eyes(response);
                 if eyes.is_empty() {

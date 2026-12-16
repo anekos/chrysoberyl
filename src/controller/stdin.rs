@@ -1,9 +1,8 @@
-use std::io::{self, Read};
+use std::io::{self, IsTerminal, Read};
 use std::path::PathBuf;
 use std::sync::mpsc::Sender;
 use std::thread::spawn;
 
-use atty;
 use rustyline::Editor;
 
 use crate::controller::process;
@@ -25,7 +24,7 @@ pub fn register(tx: Sender<Operation>, mut history_file: Option<PathBuf>) {
     spawn(move || {
         let stdin = io::stdin();
         let mut joiner = Joiner::new();
-        if atty::is(atty::Stream::Stdin) {
+        if stdin.is_terminal() {
             puts_event!("input/stdin/open", "type" => "readline");
             while let Ok(line) = readline.readline("") {
                 if let Some(line) = joiner.push(&line) {

@@ -24,7 +24,6 @@
 use std::f64::consts::PI;
 
 use closet::clone_army;
-use crossbeam;
 use gdk_pixbuf::PixbufExt;
 use log::trace;
 use num_cpus;
@@ -137,7 +136,7 @@ pub fn nova(nv: &Nova, pixels: &mut [u8], rowstride: i32, width: i32, height: i3
     let mut lines: Vec<(usize, &mut [u8])> = pixels.chunks_mut(rowstride as usize).enumerate().collect();
     let chunks: Vec<&mut [(usize, &mut [u8])]> = lines.chunks_mut(height as usize / threads as usize).collect();
 
-    crossbeam::scope(|scope| {
+    std::thread::scope(|scope| {
         let mut handles = vec![];
         for chunk in chunks {
             let handle = scope.spawn(clone_army!([spokes, spoke_colors] move || {

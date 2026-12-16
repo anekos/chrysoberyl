@@ -3,22 +3,22 @@ use std::cmp::Ordering;
 use std::collections::{BTreeSet, VecDeque};
 use std::env;
 use std::ffi::OsStr;
-use std::fs::{self, File, create_dir_all};
+use std::fs::{File, FileTimes, create_dir_all};
 use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Arc, Mutex};
 use std::thread::spawn;
+use std::time::SystemTime;
 
 use closet::clone_army;
 use curl::easy::Easy as EasyCurl;
-use filetime::{FileTime, set_file_times};
 use url::Url;
 
 use crate::app_path;
 use crate::constant::env_name;
 use crate::entry::{Meta, EntryType};
-use crate::errors::{AppResult, AppResultU, AppError};
+use crate::errors::{AppResult, AppResultU};
 use crate::events::EventName;
 use crate::file_extension::get_entry_type_from_filename;
 use crate::mapping;
@@ -351,10 +351,8 @@ fn log_status(app_tx: &Sender<Operation>, sp: &SP, state: &State, buffers: usize
 
 
 fn update_atime<T: AsRef<Path>>(path: &T) -> AppResultU {
-    let meta = fs::metadata(path)?;
-    let mtime = FileTime::from_last_modification_time(&meta);
-    let atime = FileTime::now();
-    set_file_times(path, atime, mtime).map_err(|it| AppError::Standard(s!(it)))?;
+    let times = FileTimes::new().set_accessed(SystemTime::now());
+    File::open(path)?.set_times(times)?;
     Ok(())
 }
 
@@ -389,4 +387,23 @@ impl PartialEq for Request {
     fn eq(&self, other: &Self) -> bool {
         self.ticket == other.ticket
     }
+}
+
+
+#[cfg(test)]#[test]
+fn test_update_atime() {
+    use std::time::Duration;
+
+    let path = std::env::temp_dir().join(format!("chrysoberyl-test-update-atime-{}", std::process::id()));
+    File::create(&path).unwrap();
+    let old = SystemTime::now() - Duration::from_secs(60 * 60 * 24);
+    File::options().write(true).open(&path).unwrap()
+        .set_times(FileTimes::new().set_accessed(old).set_modified(old)).unwrap();
+
+    update_atime(&path).unwrap();
+
+    let meta = std::fs::metadata(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    assert!(old + Duration::from_secs(60) < meta.accessed().unwrap());
+    assert_eq!(old, meta.modified().unwrap());
 }

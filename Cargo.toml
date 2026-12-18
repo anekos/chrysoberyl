@@ -17,7 +17,7 @@ doc = false
 poppler_lock = []
 
 [dependencies]
-apng-encoder = "0.3.0"
+apng-encoder = "0.4.0"
 app_dirs = "1.2.1"
 argparse = "0.2.2"
 bytes = "1"
